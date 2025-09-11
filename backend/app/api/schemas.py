@@ -34,6 +34,10 @@ class GroupRead(BaseModel):
     members: list[UUID] = Field(default_factory=list)
 
 
+class GroupUpdate(BaseModel):
+    name: constr(min_length=1, max_length=255)
+
+
 # Expenses
 class ExpenseCreate(BaseModel):
     group_id: UUID

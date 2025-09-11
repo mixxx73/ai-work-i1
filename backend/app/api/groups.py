@@ -10,7 +10,7 @@ from ..infrastructure.repositories import (
 )
 from uuid import UUID
 from ..infrastructure.security import get_current_user
-from .schemas import GroupCreate, GroupRead, BalanceEntry
+from .schemas import GroupCreate, GroupRead, BalanceEntry, GroupUpdate
 
 router = APIRouter(prefix="/groups", tags=["groups"])
 
@@ -89,6 +89,26 @@ def get_group(group_id: str, db: Session = Depends(get_db)) -> GroupRead:
     if not group:
         raise HTTPException(status_code=404, detail="Group not found")
     return GroupRead(id=group.id, name=group.name, members=group.members)
+
+
+@router.patch("/{group_id}", response_model=GroupRead)
+def update_group(
+    group_id: str,
+    payload: GroupUpdate,
+    db: Session = Depends(get_db),
+    current: UserModel = Depends(get_current_user),
+) -> GroupRead:
+    try:
+        gid = UUID(group_id)
+    except Exception:
+        raise HTTPException(status_code=400, detail="Invalid UUID format")
+    repo = SQLAlchemyGroupRepository(db)
+    if not repo.get(gid):
+        raise HTTPException(status_code=404, detail="Group not found")
+    repo.update_name(gid, payload.name)
+    updated = repo.get(gid)
+    assert updated is not None
+    return GroupRead(id=updated.id, name=updated.name, members=updated.members)
 
 
 @router.get("/{group_id}/balances", response_model=list[BalanceEntry])

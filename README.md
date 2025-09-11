@@ -64,6 +64,46 @@ docker compose down
 docker compose build backend
 ```
 
+### Frontend (Docker)
+
+Run the minimal UX along with the backend using Docker Compose:
+
+```bash
+# From the repository root
+docker compose up -d frontend backend db
+
+# Open the minimal UI
+open http://localhost:8080  # macOS
+# xdg-open http://localhost:8080  # Linux
+# Or browse manually
+```
+
+Notes:
+- The frontend proxies API requests to the backend using the `/api` path via Nginx, avoiding CORS issues.
+- React app provides a login screen and a simple home view with a profile component.
+
+#### Watch frontend changes (Docker)
+
+Rebuild and restart the frontend container automatically when source files change:
+
+```bash
+# Ensure services are running
+docker compose up -d frontend backend db
+
+# In another terminal, start watch mode for the frontend
+docker compose watch frontend
+
+# Edit files under ./frontend or ./client to trigger a rebuild
+```
+
+Notes:
+- This uses Docker Compose watch to rebuild the image on changes (not HMR).
+- For hot reload during local dev, run Vite: `npm --prefix frontend run dev`.
+
+Login
+- First, create a user via API or add one in DB.
+- Use the login screen with email/password; upon success you will see your profile.
+
 ### Client Library
 
 ```bash

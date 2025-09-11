@@ -36,6 +36,11 @@ class InMemoryGroupRepository(GroupRepository):
     def list_for_user(self, user_id: UUID) -> Iterable[Group]:
         return [g for g in self.groups.values() if user_id in g.members]
 
+    def update_name(self, group_id: UUID, name: str) -> None:
+        if group_id in self.groups:
+            g = self.groups[group_id]
+            g.name = name
+
 
 class InMemoryExpenseRepository(ExpenseRepository):
     def __init__(self) -> None:
@@ -134,6 +139,12 @@ class SQLAlchemyGroupRepository(GroupRepository):
     def list_all(self) -> Iterable[Group]:
         rows = self.db.query(GroupORM).all()
         return [_to_group_model(r) for r in rows]
+
+    def update_name(self, group_id: UUID, name: str) -> None:
+        row = self.db.get(GroupORM, group_id)
+        if row:
+            row.name = name
+            self.db.commit()
 
 
 class SQLAlchemyExpenseRepository(ExpenseRepository):

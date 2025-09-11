@@ -33,6 +33,25 @@ services:
       - ./backend/app:/app/app
       - ./backend/tests:/app/tests
 
+  frontend:
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+    depends_on:
+      backend:
+        condition: service_started
+    ports:
+      - "8080:80"
+    # Static content only; no volume mounts required
+    develop:
+      watch:
+        # Rebuild and restart the frontend image when app code changes
+        - path: ./frontend
+          action: rebuild
+        # Rebuild when the shared client library used by the frontend changes
+        - path: ./client
+          action: rebuild
+
   lint:
     image: python:3.12-slim
     profiles: ["dev"]
