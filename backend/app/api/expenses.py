@@ -1,3 +1,4 @@
+from datetime import datetime, timezone
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException
@@ -15,6 +16,20 @@ from ..infrastructure.security import get_current_user
 from .schemas import ExpenseCreate, ExpenseRead
 
 router = APIRouter(prefix="/expenses", tags=["expenses"])
+
+
+def _as_datetime(value) -> datetime:
+    if isinstance(value, datetime):
+        return value
+    if isinstance(value, (int, float)):
+        return datetime.fromtimestamp(value, tz=timezone.utc)
+    if isinstance(value, str):
+        try:
+            v = value.replace("Z", "+00:00")
+            return datetime.fromisoformat(v)
+        except Exception:
+            pass
+    return datetime.now(timezone.utc)
 
 
 @router.post("/", response_model=ExpenseRead)
@@ -52,7 +67,7 @@ def create_expense(
         group_id=e.group_id,
         payer_id=e.payer_id,
         amount=e.amount,
-        created_at=e.created_at,
+        created_at=_as_datetime(e.created_at),
         description=e.description,
     )
 
@@ -66,7 +81,7 @@ def list_expenses(db: Session = Depends(get_db)) -> list[ExpenseRead]:
             group_id=e.group_id,
             payer_id=e.payer_id,
             amount=e.amount,
-            created_at=e.created_at,
+            created_at=_as_datetime(e.created_at),
             description=e.description,
         )
         for e in repo.list_all()
@@ -88,6 +103,6 @@ def get_expense(expense_id: str, db: Session = Depends(get_db)) -> ExpenseRead:
         group_id=exp.group_id,
         payer_id=exp.payer_id,
         amount=exp.amount,
-        created_at=exp.created_at,
+        created_at=_as_datetime(exp.created_at),
         description=exp.description,
     )
