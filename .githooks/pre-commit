@@ -2,6 +2,6 @@
 set -eu
 
 echo "Running Docker lint (flake8 via compose)..."
-docker compose --profile dev run --rm lint
+# Disable TTY allocation (-T) so it works in non-interactive Git hooks
+docker compose --profile dev run --rm -T lint
 echo "Lint passed."
-
