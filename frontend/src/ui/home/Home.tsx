@@ -9,7 +9,7 @@ import { Profile } from './Profile';
 type Tab = 'profile' | 'groups' | 'expenses';
 
 export const Home: React.FC = () => {
-  const { setToken } = useAuth();
+  const { setToken, client } = useAuth();
   const parseTab = (hash: string): Tab | null => {
     const h = (hash || '').replace(/^#/, '');
     if (h === 'profile' || h === 'groups' || h === 'expenses') return h;
@@ -18,6 +18,19 @@ export const Home: React.FC = () => {
   const [activeTab, setActiveTab] = React.useState<Tab>(
     () => parseTab(window.location.hash) || 'profile',
   );
+
+  // Guard: verify token is valid on mount; if unauthorized, log out (hides menu + logout button)
+  React.useEffect(() => {
+    let mounted = true;
+    client
+      .me()
+      .catch(() => {
+        if (mounted) setToken(null);
+      });
+    return () => {
+      mounted = false;
+    };
+  }, [client, setToken]);
 
   React.useEffect(() => {
     const onHash = () => {
