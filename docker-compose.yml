@@ -22,10 +22,15 @@ services:
     environment:
       # Override if needed; defaults set in image
       DATABASE_URL: postgresql+psycopg2://app:app@db:5432/app
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://jaeger:4317
+      OTEL_SERVICE_NAME: expense-backend
+      OTEL_ENVIRONMENT: dev
       PYTHONPATH: /app
     depends_on:
       db:
         condition: service_healthy
+      jaeger:
+        condition: service_started
     ports:
       - "8000:8000"
     command: ["sh", "-c", "alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload"]
@@ -52,6 +57,15 @@ services:
         # Rebuild when the shared client library used by the frontend changes
         - path: ./client
           action: rebuild
+
+  jaeger:
+    image: jaegertracing/all-in-one:1.56
+    environment:
+      - COLLECTOR_OTLP_ENABLED=true
+    ports:
+      - "16686:16686"   # UI
+      - "4317:4317"     # OTLP gRPC
+    # No profile so it always runs alongside backend for tracing
 
   frontend-tests:
     build:

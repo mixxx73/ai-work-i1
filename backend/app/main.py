@@ -5,8 +5,16 @@ from .api import auth, expenses, groups, users
 from .infrastructure.constants import DEFAULT_GROUP_ID, DEFAULT_GROUP_NAME
 from .infrastructure.database import engine
 from .infrastructure.orm import Base, GroupORM
+from .observability import init_tracing
 
 app = FastAPI(title="Expense Service")
+
+# Initialize tracing/instrumentation
+try:
+    init_tracing(app, sqlalchemy_engine=engine)
+except Exception:
+    # Observability should never block app startup
+    pass
 
 app.include_router(auth.router)
 app.include_router(users.router)
