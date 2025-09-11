@@ -18,8 +18,8 @@ passlib = {extras = ["bcrypt"], version = "*"}
 [dev-packages]
 pytest = "*"
 pytest-cov = "*"
-flake8 = "*"
 httpx = "*"
+flake8 = "*"
 
 [requires]
 python_version = "3.12"

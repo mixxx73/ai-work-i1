@@ -36,4 +36,3 @@ def test_signup_login_me_flow(client):
     assert r5.status_code == 200
     me = r5.json()
     assert me["email"] == "alice@example.com"
-

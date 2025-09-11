@@ -1,0 +1,7 @@
+#!/usr/bin/env sh
+set -eu
+
+echo "Running Docker lint (flake8 via compose)..."
+docker compose --profile dev run --rm lint
+echo "Lint passed."
+

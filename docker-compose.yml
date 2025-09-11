@@ -33,5 +33,15 @@ services:
       - ./backend/app:/app/app
       - ./backend/tests:/app/tests
 
+  lint:
+    image: python:3.12-slim
+    profiles: ["dev"]
+    working_dir: /workspace/backend
+    volumes:
+      - ./:/workspace:ro
+    command: >-
+      sh -lc "pip install --no-cache-dir flake8 &&
+      flake8 --config=../.flake8 app tests"
+
 volumes:
   db_data:

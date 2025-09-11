@@ -54,4 +54,3 @@ class ExpenseRead(BaseModel):
 class BalanceEntry(BaseModel):
     user_id: UUID
     balance: float
-

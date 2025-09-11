@@ -47,7 +47,6 @@ def signup(payload: SignupRequest, db: Session = Depends(get_db)) -> Token:
 
 @router.post("/login", response_model=Token)
 def login(payload: LoginRequest, db: Session = Depends(get_db)) -> Token:
-    repo = SQLAlchemyUserRepository(db)
     # Fetch raw row to access password_hash
     from ..infrastructure.orm import UserORM
 
