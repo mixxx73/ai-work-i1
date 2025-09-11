@@ -231,3 +231,18 @@ output "rds_endpoint" {
 output "ecr_repositories" {
   value = module.ecr.repository_urls
 }
+
+# --- Optional: store secrets in SSM Parameter Store ---
+resource "aws_ssm_parameter" "jwt_secret" {
+  count       = var.create_ssm_parameters && length(var.jwt_secret) > 0 ? 1 : 0
+  name        = "/${var.project}/${var.environment}/SECRET_KEY"
+  description = "JWT signing secret for backend"
+  type        = "SecureString"
+  value       = var.jwt_secret
+  tags        = local.tags
+}
+
+output "jwt_secret_ssm_path" {
+  value       = try(aws_ssm_parameter.jwt_secret[0].name, null)
+  description = "SSM path for JWT secret (if created)"
+}

@@ -12,11 +12,15 @@ from sqlalchemy.orm import Session
 from ..domain.models import User
 from .database import get_db
 from .orm import UserORM
+from .secrets import get_secret
 
 pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
 bearer_scheme = HTTPBearer(auto_error=True)
 
-SECRET_KEY = os.getenv("SECRET_KEY", "dev-insecure-secret")
+SECRET_KEY = get_secret("SECRET_KEY", "dev-insecure-secret")
+if not SECRET_KEY or len(SECRET_KEY) < 16:
+    # Ensure a minimal length; fall back to a static dev secret if too short
+    SECRET_KEY = "dev-insecure-secret"
 ALGORITHM = os.getenv("JWT_ALGORITHM", "HS256")
 ACCESS_TOKEN_EXPIRE_MINUTES = int(os.getenv("ACCESS_TOKEN_EXPIRE_MINUTES", "60"))
 

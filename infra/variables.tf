@@ -111,3 +111,15 @@ variable "db_skip_final_snapshot" {
   type        = bool
   default     = false
 }
+variable "create_ssm_parameters" {
+  description = "Whether to create SSM parameters for secrets"
+  type        = bool
+  default     = false
+}
+
+variable "jwt_secret" {
+  description = "JWT secret for signing tokens (used if creating SSM parameters)"
+  type        = string
+  sensitive   = true
+  default     = ""
+}

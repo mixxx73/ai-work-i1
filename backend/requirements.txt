@@ -9,6 +9,8 @@ PyJWT
 pytest
 pytest-cov
 httpx
+botocore
+boto3
 opentelemetry-sdk
 opentelemetry-exporter-otlp
 opentelemetry-instrumentation-fastapi
