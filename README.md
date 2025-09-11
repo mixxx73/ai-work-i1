@@ -82,6 +82,21 @@ Notes:
 - The frontend proxies API requests to the backend using the `/api` path via Nginx, avoiding CORS issues.
 - React app provides a login screen and a simple home view with a profile component.
 
+#### Frontend Tests (Docker)
+
+Run frontend unit tests (SSR smoke) in a container:
+
+```bash
+# From the repository root
+make frontend-test
+# or
+docker compose --profile test run --rm frontend-tests
+```
+
+Notes:
+- Tests build a minimal test bundle (`tsc -p frontend/tsconfig.test.json`) then run Node’s test runner with an alias loader that stubs `@client`.
+- No backend is required for these tests.
+
 #### Watch frontend changes (Docker)
 
 Rebuild and restart the frontend container automatically when source files change:

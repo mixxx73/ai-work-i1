@@ -3,6 +3,11 @@
 lint:
 	@docker compose --profile dev run --rm lint
 
+.PHONY: frontend-test
+
+frontend-test:
+	@docker compose --profile test run --rm frontend-tests
+
 .PHONY: install-hooks
 
 install-hooks:

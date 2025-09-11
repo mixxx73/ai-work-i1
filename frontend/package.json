@@ -7,7 +7,8 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "preview": "vite preview",
-    "test": "node --test"
+    "build:test": "tsc -p tsconfig.test.json",
+    "test": "npm run build:test && node --test --experimental-loader ./tests/alias-loader.mjs"
   },
   "dependencies": {
     "react": "^18.3.1",
