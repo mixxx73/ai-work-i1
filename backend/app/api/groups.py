@@ -3,7 +3,7 @@ from uuid import UUID
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 
-from ..domain.models import Expense, Group
+from ..domain.models import Group
 from ..domain.models import User as UserModel
 from ..infrastructure.database import get_db
 from ..infrastructure.repositories import (
@@ -12,7 +12,7 @@ from ..infrastructure.repositories import (
     SQLAlchemyUserRepository,
 )
 from ..infrastructure.security import get_current_user
-from .schemas import BalanceEntry, GroupCreate, GroupRead, GroupUpdate
+from .schemas import BalanceEntry, ExpenseRead, GroupCreate, GroupRead, GroupUpdate
 
 router = APIRouter(prefix="/groups", tags=["groups"])
 
@@ -60,8 +60,10 @@ def add_member(
     return GroupRead(id=gid, name="", members=[uid])
 
 
-@router.get("/{group_id}/expenses", response_model=list[Expense])
-def list_group_expenses(group_id: str, db: Session = Depends(get_db)) -> list[Expense]:
+@router.get("/{group_id}/expenses", response_model=list[ExpenseRead])
+def list_group_expenses(
+    group_id: str, db: Session = Depends(get_db)
+) -> list[ExpenseRead]:
     """List expenses for a group."""
     try:
         gid = UUID(group_id)
@@ -71,7 +73,31 @@ def list_group_expenses(group_id: str, db: Session = Depends(get_db)) -> list[Ex
     if not group_repo.get(gid):
         raise HTTPException(status_code=404, detail="Group not found")
     expense_repo = SQLAlchemyExpenseRepository(db)
-    return list(expense_repo.list_for_group(gid))
+    from datetime import datetime, timezone
+
+    def as_dt(v):
+        if isinstance(v, datetime):
+            return v
+        if isinstance(v, (int, float)):
+            return datetime.fromtimestamp(v, tz=timezone.utc)
+        if isinstance(v, str):
+            try:
+                return datetime.fromisoformat(v.replace("Z", "+00:00"))
+            except Exception:
+                pass
+        return datetime.now(timezone.utc)
+
+    return [
+        ExpenseRead(
+            id=e.id,
+            group_id=e.group_id,
+            payer_id=e.payer_id,
+            amount=e.amount,
+            created_at=as_dt(e.created_at),
+            description=e.description,
+        )
+        for e in expense_repo.list_for_group(gid)
+    ]
 
 
 @router.get("/", response_model=list[GroupRead])
