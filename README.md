@@ -1,5 +1,8 @@
 # Expense Settlement Service
 
+[![CI](https://github.com/mixxx73/ai-work-i1/actions/workflows/ci.yml/badge.svg)](https://github.com/mixxx73/ai-work-i1/actions/workflows/ci.yml)
+[![codecov](https://codecov.io/gh/mixxx73/ai-work-i1/branch/main/graph/badge.svg)](https://codecov.io/gh/mixxx73/ai-work-i1)
+
 This repository provides a skeleton for an expense splitting application.
 It demonstrates a FastAPI backend designed with domain-driven design (DDD)
 principles, a TypeScript client library, a minimal frontend, and Terraform
@@ -19,10 +22,46 @@ infrastructure configuration.
 
 ```bash
 cd backend
-python -m venv .venv
-source .venv/bin/activate
-pip install -r requirements.txt
-uvicorn app.main:app --reload
+# Create and use a Pipenv environment
+pipenv install -r requirements.txt
+
+# Option 1: run commands via pipenv
+pipenv run uvicorn app.main:app --reload
+
+# Option 2: activate a shell, then run normally
+# pipenv shell
+# uvicorn app.main:app --reload
+```
+
+#### Backend (Docker)
+
+Use Docker Compose to run the API and Postgres locally without setting up Python:
+
+```bash
+# From the repository root
+docker compose up -d
+
+# Tail logs (optional)
+docker compose logs -f backend
+
+# API available at
+#   http://localhost:8000
+#   http://localhost:8000/docs
+
+# Connect to Postgres from host
+#   Host:     localhost
+#   Port:     15432
+#   User:     app
+#   Password: app
+#   Database: app
+# Example:
+# psql -h localhost -p 15432 -U app app
+
+# Stop services
+docker compose down
+
+# Rebuild backend image after dependency changes
+docker compose build backend
 ```
 
 ### Client Library
@@ -45,10 +84,38 @@ npm test
 Run all checks from the repository root:
 
 ```bash
-python -m pytest backend/tests
+# Python backend (with coverage)
+(cd backend && pipenv run pytest --cov=app --cov-report=term-missing tests)
+
+# Client and frontend
 npm --prefix client test
 npm --prefix frontend test
 ```
+
+### Backend Tests (Docker)
+
+Run backend unit tests in Docker (no local Python needed):
+
+```bash
+# Build images if not built yet
+docker compose build backend
+
+# Run tests inside the backend container
+docker compose run --rm backend pytest -q --cov=app --cov-report=term-missing tests
+
+# Generate XML coverage for CI-like runs (optional)
+docker compose run --rm backend pytest -q --cov=app --cov-report=xml --cov-report=term tests
+```
+
+Notes:
+- Tests use an in-memory SQLite database and do not require the Postgres container.
+- You can run them without `docker compose up`; `docker compose run --rm backend ...` is enough.
+
+Coverage uploads
+- CI uploads coverage to Codecov using `codecov/codecov-action@v4`.
+- For private repos, add a `CODECOV_TOKEN` repository secret.
+
+GitHub Actions runs flake8 and backend tests on every push/PR.
 
 ## Security Considerations
 
