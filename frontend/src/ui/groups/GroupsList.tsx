@@ -1,6 +1,7 @@
-import React from 'react';
-import { useAuth } from '../auth/useAuth';
 import type { GroupRead, User } from '@client/index';
+import React from 'react';
+
+import { useAuth } from '../auth/useAuth';
 
 export const GroupsList: React.FC = () => {
   const { client } = useAuth();
@@ -65,9 +66,7 @@ export const GroupsList: React.FC = () => {
     try {
       setSavingId(id);
       const updated = await client.updateGroup(id, editName.trim());
-      setGroups((prev) =>
-        prev ? prev.map((g) => (g.id === id ? updated : g)) : [updated]
-      );
+      setGroups((prev) => (prev ? prev.map((g) => (g.id === id ? updated : g)) : [updated]));
       setEditingId(null);
       setEditName('');
     } catch (e: any) {
@@ -91,14 +90,26 @@ export const GroupsList: React.FC = () => {
               background: '#fff',
             }}
           >
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12 }}>
+            <div
+              style={{
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'center',
+                gap: 12,
+              }}
+            >
               <div style={{ flex: 1 }}>
                 {editingId === g.id ? (
                   <input
                     type="text"
                     value={editName}
                     onChange={(e) => setEditName(e.target.value)}
-                    style={{ width: '100%', padding: 6, border: '1px solid #e5e7eb', borderRadius: 6 }}
+                    style={{
+                      width: '100%',
+                      padding: 6,
+                      border: '1px solid #e5e7eb',
+                      borderRadius: 6,
+                    }}
                   />
                 ) : (
                   <div style={{ fontWeight: 600 }}>{g.name || 'Untitled group'}</div>
@@ -108,25 +119,35 @@ export const GroupsList: React.FC = () => {
                 </div>
               </div>
               <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                {users && (
+                {users &&
                   (() => {
                     const nonMembers = users.filter((u) => !g.members.includes(u.id));
                     if (nonMembers.length === 0) {
-                      return <span style={{ color: '#6b7280', fontSize: 12 }}>All users are members</span>;
+                      return (
+                        <span style={{ color: '#6b7280', fontSize: 12 }}>
+                          All users are members
+                        </span>
+                      );
                     }
-                    const selected = selectedAddUser[g.id] && nonMembers.some(u => u.id === selectedAddUser[g.id])
-                      ? selectedAddUser[g.id]
-                      : nonMembers[0].id;
+                    const selected =
+                      selectedAddUser[g.id] &&
+                      nonMembers.some((u) => u.id === selectedAddUser[g.id])
+                        ? selectedAddUser[g.id]
+                        : nonMembers[0].id;
                     return (
                       <>
                         <select
                           value={selected}
-                          onChange={(e) => setSelectedAddUser((m) => ({ ...m, [g.id]: e.target.value }))}
+                          onChange={(e) =>
+                            setSelectedAddUser((m) => ({ ...m, [g.id]: e.target.value }))
+                          }
                           style={{ padding: 6, border: '1px solid #e5e7eb', borderRadius: 6 }}
                           aria-label="Add user to group"
                         >
                           {nonMembers.map((u) => (
-                            <option key={u.id} value={u.id}>{u.name} ({u.email})</option>
+                            <option key={u.id} value={u.id}>
+                              {u.name} ({u.email})
+                            </option>
                           ))}
                         </select>
                         <button
@@ -135,7 +156,9 @@ export const GroupsList: React.FC = () => {
                             try {
                               setAddingId(g.id);
                               const updated = await client.joinGroup(g.id, userId);
-                              setGroups((prev) => prev ? prev.map((x) => (x.id === g.id ? updated : x)) : [updated]);
+                              setGroups((prev) =>
+                                prev ? prev.map((x) => (x.id === g.id ? updated : x)) : [updated],
+                              );
                             } catch (e: any) {
                               setError(e?.message || 'Failed to add user');
                             } finally {
@@ -148,14 +171,18 @@ export const GroupsList: React.FC = () => {
                         </button>
                       </>
                     );
-                  })()
-                )}
+                  })()}
                 {editingId === g.id ? (
                   <>
-                    <button onClick={() => saveEdit(g.id)} disabled={savingId === g.id || !editName.trim()}>
+                    <button
+                      onClick={() => saveEdit(g.id)}
+                      disabled={savingId === g.id || !editName.trim()}
+                    >
                       {savingId === g.id ? 'Saving…' : 'Save'}
                     </button>
-                    <button onClick={cancelEdit} disabled={savingId === g.id}>Cancel</button>
+                    <button onClick={cancelEdit} disabled={savingId === g.id}>
+                      Cancel
+                    </button>
                   </>
                 ) : (
                   <button onClick={() => startEdit(g)}>Edit</button>

@@ -13,7 +13,5 @@
       "@client/*": ["tests/stubs/*"]
     }
   },
-  "include": [
-    "src/ui/**/*"
-  ]
+  "include": ["src/ui/**/*"]
 }

@@ -1,14 +1,44 @@
 import React from 'react';
+
 import { useAuth } from '../auth/useAuth';
-import { Profile } from './Profile';
-import { GroupsList } from '../groups/GroupsList';
 import { Expenses } from '../expenses/Expenses';
+import { GroupsList } from '../groups/GroupsList';
+
+import { Profile } from './Profile';
 
 type Tab = 'profile' | 'groups' | 'expenses';
 
 export const Home: React.FC = () => {
   const { setToken } = useAuth();
-  const [activeTab, setActiveTab] = React.useState<Tab>('profile');
+  const parseTab = (hash: string): Tab | null => {
+    const h = (hash || '').replace(/^#/, '');
+    if (h === 'profile' || h === 'groups' || h === 'expenses') return h;
+    return null;
+  };
+  const [activeTab, setActiveTab] = React.useState<Tab>(
+    () => parseTab(window.location.hash) || 'profile',
+  );
+
+  React.useEffect(() => {
+    const onHash = () => {
+      const t = parseTab(window.location.hash);
+      if (t && t !== activeTab) setActiveTab(t);
+    };
+    window.addEventListener('hashchange', onHash);
+    return () => window.removeEventListener('hashchange', onHash);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [activeTab]);
+
+  React.useEffect(() => {
+    const target = `#${activeTab}`;
+    if (window.location.hash !== target) {
+      try {
+        window.history.replaceState(null, '', target);
+      } catch {
+        window.location.hash = target;
+      }
+    }
+  }, [activeTab]);
 
   const menuItem = (key: Tab, label: string) => (
     <button

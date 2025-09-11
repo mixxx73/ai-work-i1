@@ -53,5 +53,7 @@ def test_user_profile_update_with_auth(client):
     assert forb.status_code == 403
 
     # Email conflict -> 409
-    conflict = client.patch(f"/users/{uid}", json={"email": "o@example.com"}, headers=headers)
+    conflict = client.patch(
+        f"/users/{uid}", json={"email": "o@example.com"}, headers=headers
+    )
     assert conflict.status_code == 409

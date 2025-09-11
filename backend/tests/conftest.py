@@ -1,13 +1,14 @@
 import os
+
 import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import create_engine
-from sqlalchemy.pool import StaticPool
 from sqlalchemy.orm import sessionmaker
+from sqlalchemy.pool import StaticPool
 
-from app.main import app
 from app.infrastructure import database as dbmod
 from app.infrastructure.orm import Base
+from app.main import app
 
 
 @pytest.fixture(scope="session")
@@ -26,7 +27,9 @@ def test_engine():
 
 @pytest.fixture()
 def db_session(test_engine):
-    TestingSessionLocal = sessionmaker(bind=test_engine, autoflush=False, autocommit=False)
+    TestingSessionLocal = sessionmaker(
+        bind=test_engine, autoflush=False, autocommit=False
+    )
     session = TestingSessionLocal()
     try:
         yield session

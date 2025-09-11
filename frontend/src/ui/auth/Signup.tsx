@@ -1,4 +1,5 @@
 import React from 'react';
+
 import { useAuth } from './useAuth';
 
 export const Signup: React.FC<{ onSwitchToLogin?: () => void }> = ({ onSwitchToLogin }) => {
@@ -8,7 +9,11 @@ export const Signup: React.FC<{ onSwitchToLogin?: () => void }> = ({ onSwitchToL
   const [password, setPassword] = React.useState('');
   const [error, setError] = React.useState<string | null>(null);
   const [loading, setLoading] = React.useState(false);
-  const [fieldErrors, setFieldErrors] = React.useState<{ name?: string; email?: string; password?: string }>({});
+  const [fieldErrors, setFieldErrors] = React.useState<{
+    name?: string;
+    email?: string;
+    password?: string;
+  }>({});
 
   const validate = () => {
     const errs: { name?: string; email?: string; password?: string } = {};
@@ -63,7 +68,9 @@ export const Signup: React.FC<{ onSwitchToLogin?: () => void }> = ({ onSwitchToL
               style={{ display: 'block', width: '100%', padding: 8 }}
             />
           </label>
-          {fieldErrors.email && <div style={{ color: 'red', fontSize: 12 }}>{fieldErrors.email}</div>}
+          {fieldErrors.email && (
+            <div style={{ color: 'red', fontSize: 12 }}>{fieldErrors.email}</div>
+          )}
         </div>
         <div style={{ marginBottom: 8 }}>
           <label>
@@ -76,11 +83,11 @@ export const Signup: React.FC<{ onSwitchToLogin?: () => void }> = ({ onSwitchToL
               style={{ display: 'block', width: '100%', padding: 8 }}
             />
           </label>
-          {fieldErrors.password && <div style={{ color: 'red', fontSize: 12 }}>{fieldErrors.password}</div>}
+          {fieldErrors.password && (
+            <div style={{ color: 'red', fontSize: 12 }}>{fieldErrors.password}</div>
+          )}
         </div>
-        {error && (
-          <div style={{ color: 'red', marginBottom: 8 }}>{error}</div>
-        )}
+        {error && <div style={{ color: 'red', marginBottom: 8 }}>{error}</div>}
         <button type="submit" disabled={loading}>
           {loading ? 'Creating…' : 'Sign up'}
         </button>
@@ -90,7 +97,13 @@ export const Signup: React.FC<{ onSwitchToLogin?: () => void }> = ({ onSwitchToL
         <button
           type="button"
           onClick={onSwitchToLogin}
-          style={{ background: 'none', border: 'none', color: '#2563eb', cursor: 'pointer', padding: 0 }}
+          style={{
+            background: 'none',
+            border: 'none',
+            color: '#2563eb',
+            cursor: 'pointer',
+            padding: 0,
+          }}
         >
           Sign in
         </button>

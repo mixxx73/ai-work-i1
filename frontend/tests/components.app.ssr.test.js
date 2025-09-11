@@ -9,9 +9,6 @@ import { AuthProvider } from '../dist-tests/src/ui/auth/useAuth.js';
 
 // Basic SSR smoke: App under AuthProvider shows Loading… initially
 test('App SSR renders loading state', () => {
-  const html = renderToString(
-    React.createElement(AuthProvider, null, React.createElement(App))
-  );
+  const html = renderToString(React.createElement(AuthProvider, null, React.createElement(App)));
   assert.match(html, /Loading…/);
 });
-

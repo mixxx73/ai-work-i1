@@ -37,7 +37,13 @@ export interface ExpenseRead {
   group_id: string;
   payer_id: string;
   amount: number;
+  created_at: string;
   description?: string | null;
+}
+
+export interface BalanceEntry {
+  user_id: string;
+  balance: number;
 }
 
 export interface ExpenseCreate {
@@ -123,6 +129,23 @@ export class ExpenseClient {
     return (await res.json()) as User;
   }
 
+  async updateUserName(id: string, name: string): Promise<User> {
+    const res = await fetch(`${this.options.baseUrl}/users/${id}`, {
+      method: "PATCH",
+      headers: this.headers(true),
+      body: JSON.stringify({ name }),
+    });
+    if (!res.ok) {
+      let message = `Failed to update profile (${res.status})`;
+      try {
+        const data = await res.json();
+        if (typeof data?.detail === 'string') message = data.detail;
+      } catch {}
+      throw new Error(message);
+    }
+    return (await res.json()) as User;
+  }
+
   async listUsers(): Promise<User[]> {
     const res = await fetch(`${this.options.baseUrl}/users/`, {
       headers: this.headers(),
@@ -139,6 +162,16 @@ export class ExpenseClient {
     });
     if (!res.ok) {
       throw new Error(`Failed to load groups (${res.status})`);
+    }
+    return (await res.json()) as GroupRead[];
+  }
+
+  async listUserGroups(userId: string): Promise<GroupRead[]> {
+    const res = await fetch(`${this.options.baseUrl}/users/${userId}/groups`, {
+      headers: this.headers(),
+    });
+    if (!res.ok) {
+      throw new Error(`Failed to load user's groups (${res.status})`);
     }
     return (await res.json()) as GroupRead[];
   }
@@ -214,5 +247,15 @@ export class ExpenseClient {
       throw new Error(`Failed to create expense (${res.status})`);
     }
     return (await res.json()) as ExpenseRead;
+  }
+
+  async listGroupBalances(groupId: string): Promise<BalanceEntry[]> {
+    const res = await fetch(`${this.options.baseUrl}/groups/${groupId}/balances`, {
+      headers: this.headers(),
+    });
+    if (!res.ok) {
+      throw new Error(`Failed to load balances (${res.status})`);
+    }
+    return (await res.json()) as BalanceEntry[];
   }
 }

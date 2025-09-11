@@ -8,16 +8,11 @@ import { Signup } from '../dist-tests/src/ui/auth/Signup.js';
 import { AuthProvider } from '../dist-tests/src/ui/auth/useAuth.js';
 
 test('Login SSR renders form heading', () => {
-  const html = renderToString(
-    React.createElement(AuthProvider, null, React.createElement(Login))
-  );
+  const html = renderToString(React.createElement(AuthProvider, null, React.createElement(Login)));
   assert.match(html, /Sign in/);
 });
 
 test('Signup SSR renders form heading', () => {
-  const html = renderToString(
-    React.createElement(AuthProvider, null, React.createElement(Signup))
-  );
+  const html = renderToString(React.createElement(AuthProvider, null, React.createElement(Signup)));
   assert.match(html, /Create account/);
 });
-

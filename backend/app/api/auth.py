@@ -1,11 +1,21 @@
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, EmailStr
-from sqlalchemy.orm import Session
 from sqlalchemy.exc import IntegrityError
-from ..infrastructure.database import get_db
-from ..infrastructure.repositories import SQLAlchemyUserRepository
-from ..infrastructure.security import hash_password, verify_password, create_access_token, get_current_user
+from sqlalchemy.orm import Session
+
 from ..domain.models import User
+from ..infrastructure.constants import DEFAULT_GROUP_ID
+from ..infrastructure.database import get_db
+from ..infrastructure.repositories import (
+    SQLAlchemyGroupRepository,
+    SQLAlchemyUserRepository,
+)
+from ..infrastructure.security import (
+    create_access_token,
+    get_current_user,
+    hash_password,
+    verify_password,
+)
 
 router = APIRouter(prefix="/auth", tags=["auth"])
 
@@ -41,6 +51,11 @@ def signup(payload: SignupRequest, db: Session = Depends(get_db)) -> Token:
     except IntegrityError:
         db.rollback()
         raise HTTPException(status_code=409, detail="Email already exists")
+    # Add new user to default group (best-effort)
+    try:
+        SQLAlchemyGroupRepository(db).add_member(DEFAULT_GROUP_ID, user.id)
+    except Exception:
+        pass
     token = create_access_token(str(user.id))
     return Token(access_token=token)
 
@@ -51,7 +66,11 @@ def login(payload: LoginRequest, db: Session = Depends(get_db)) -> Token:
     from ..infrastructure.orm import UserORM
 
     row = db.query(UserORM).filter(UserORM.email == payload.email).first()
-    if not row or not row.password_hash or not verify_password(payload.password, row.password_hash):
+    if (
+        not row
+        or not row.password_hash
+        or not verify_password(payload.password, row.password_hash)
+    ):
         raise HTTPException(status_code=401, detail="Invalid email or password")
     token = create_access_token(str(row.id))
     return Token(access_token=token)

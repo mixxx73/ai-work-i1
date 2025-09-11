@@ -1,13 +1,18 @@
+from uuid import UUID
+
 from fastapi import APIRouter, Depends, HTTPException
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from ..domain.models import User, Group
+from ..domain.models import Group, User
+from ..infrastructure.constants import DEFAULT_GROUP_ID
 from ..infrastructure.database import get_db
-from ..infrastructure.repositories import SQLAlchemyUserRepository, SQLAlchemyGroupRepository
-from uuid import UUID
-from sqlalchemy.exc import IntegrityError
-from .schemas import UserCreate, UserUpdate, UserRead
+from ..infrastructure.repositories import (
+    SQLAlchemyGroupRepository,
+    SQLAlchemyUserRepository,
+)
 from ..infrastructure.security import get_current_user
+from .schemas import UserCreate, UserRead, UserUpdate
 
 router = APIRouter(prefix="/users", tags=["users"])
 
@@ -26,6 +31,12 @@ def create_user(user: UserCreate, db: Session = Depends(get_db)) -> UserRead:
         raise HTTPException(status_code=409, detail="Email already exists")
     created = repo.get_by_email(user.email)
     assert created is not None
+    # Add new user to default group (if exists)
+    try:
+        SQLAlchemyGroupRepository(db).add_member(DEFAULT_GROUP_ID, created.id)
+    except Exception:
+        # Best-effort; ignore if default group is missing
+        pass
     return UserRead(id=created.id, email=created.email, name=created.name)
 
 

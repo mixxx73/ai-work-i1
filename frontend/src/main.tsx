@@ -1,5 +1,6 @@
 import React from 'react';
 import { createRoot } from 'react-dom/client';
+
 import { App } from './ui/App';
 import { AuthProvider } from './ui/auth/useAuth';
 
@@ -11,5 +12,5 @@ createRoot(rootEl).render(
     <AuthProvider>
       <App />
     </AuthProvider>
-  </React.StrictMode>
+  </React.StrictMode>,
 );

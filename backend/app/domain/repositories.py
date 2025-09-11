@@ -29,7 +29,9 @@ class GroupRepository(ABC):
         """Return groups a user belongs to."""
 
     # Optional extras
-    def update_name(self, group_id: UUID, name: str) -> None:  # pragma: no cover - optional in interface
+    def update_name(
+        self, group_id: UUID, name: str
+    ) -> None:  # pragma: no cover - optional in interface
         raise NotImplementedError
 
 

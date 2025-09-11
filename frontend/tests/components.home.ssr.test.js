@@ -10,33 +10,30 @@ import { Expenses } from '../dist-tests/src/ui/expenses/Expenses.js';
 import { AuthProvider } from '../dist-tests/src/ui/auth/useAuth.js';
 
 test('Home SSR renders header', () => {
-  const html = renderToString(
-    React.createElement(AuthProvider, null, React.createElement(Home))
-  );
+  const html = renderToString(React.createElement(AuthProvider, null, React.createElement(Home)));
   assert.match(html, /Expense App/);
 });
 
 test('Profile SSR shows loading initially', () => {
   const html = renderToString(
-    React.createElement(AuthProvider, null, React.createElement(Profile))
+    React.createElement(AuthProvider, null, React.createElement(Profile)),
   );
   assert.match(html, /Loading profile…/);
 });
 
 test('GroupsList SSR shows loading initially', () => {
   const html = renderToString(
-    React.createElement(AuthProvider, null, React.createElement(GroupsList))
+    React.createElement(AuthProvider, null, React.createElement(GroupsList)),
   );
   assert.match(html, /Loading groups…/);
 });
 
 test('Expenses SSR renders base UI (group select + loading)', () => {
   const html = renderToString(
-    React.createElement(AuthProvider, null, React.createElement(Expenses))
+    React.createElement(AuthProvider, null, React.createElement(Expenses)),
   );
   // Should contain the Group label and a loading state for expenses
   assert.match(html, /Group/);
   // Initial selectedGroup is set in an effect, so first render has loading marker for expenses section
   assert.match(html, /Loading expenses…|No expenses yet\./);
 });
-

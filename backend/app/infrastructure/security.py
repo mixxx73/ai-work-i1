@@ -1,18 +1,17 @@
 import os
 from datetime import datetime, timedelta, timezone
 from typing import Optional
-
-import jwt
-from passlib.context import CryptContext
-from fastapi import Depends, HTTPException
-from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
-from sqlalchemy.orm import Session
-
-from .database import get_db
-from .orm import UserORM
-from ..domain.models import User
 from uuid import UUID as UUID_t
 
+import jwt
+from fastapi import Depends, HTTPException
+from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
+from passlib.context import CryptContext
+from sqlalchemy.orm import Session
+
+from ..domain.models import User
+from .database import get_db
+from .orm import UserORM
 
 pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
 bearer_scheme = HTTPBearer(auto_error=True)

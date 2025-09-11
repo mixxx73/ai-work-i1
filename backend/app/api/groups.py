@@ -1,16 +1,18 @@
+from uuid import UUID
+
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 
-from ..domain.models import Group, Expense, User as UserModel
+from ..domain.models import Expense, Group
+from ..domain.models import User as UserModel
 from ..infrastructure.database import get_db
 from ..infrastructure.repositories import (
+    SQLAlchemyExpenseRepository,
     SQLAlchemyGroupRepository,
     SQLAlchemyUserRepository,
-    SQLAlchemyExpenseRepository,
 )
-from uuid import UUID
 from ..infrastructure.security import get_current_user
-from .schemas import GroupCreate, GroupRead, BalanceEntry, GroupUpdate
+from .schemas import BalanceEntry, GroupCreate, GroupRead, GroupUpdate
 
 router = APIRouter(prefix="/groups", tags=["groups"])
 
@@ -112,13 +114,15 @@ def update_group(
 
 
 @router.get("/{group_id}/balances", response_model=list[BalanceEntry])
-def get_group_balances(group_id: str, db: Session = Depends(get_db)) -> list[BalanceEntry]:
+def get_group_balances(
+    group_id: str, db: Session = Depends(get_db)
+) -> list[BalanceEntry]:
     try:
         gid = UUID(group_id)
     except Exception:
         raise HTTPException(status_code=400, detail="Invalid UUID format")
     # Load group and members
-    from ..infrastructure.orm import GroupORM, ExpenseORM
+    from ..infrastructure.orm import ExpenseORM, GroupORM
 
     group = db.get(GroupORM, gid)
     if not group:
@@ -136,4 +140,7 @@ def get_group_balances(group_id: str, db: Session = Depends(get_db)) -> list[Bal
             balances[mid] -= share
         if e.payer_id in balances:
             balances[e.payer_id] += float(e.amount)
-    return [BalanceEntry(user_id=uid, balance=round(bal, 2)) for uid, bal in balances.items()]
+    return [
+        BalanceEntry(user_id=uid, balance=round(bal, 2))
+        for uid, bal in balances.items()
+    ]

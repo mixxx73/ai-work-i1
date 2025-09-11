@@ -1,8 +1,10 @@
 from fastapi import FastAPI
+from sqlalchemy.orm import sessionmaker
 
 from .api import auth, expenses, groups, users
+from .infrastructure.constants import DEFAULT_GROUP_ID, DEFAULT_GROUP_NAME
 from .infrastructure.database import engine
-from .infrastructure.orm import Base
+from .infrastructure.orm import Base, GroupORM
 
 app = FastAPI(title="Expense Service")
 
@@ -21,3 +23,13 @@ def read_root() -> dict[str, str]:
 def on_startup() -> None:
     # Create database tables if they do not exist.
     Base.metadata.create_all(bind=engine)
+    # Seed default group with hardcoded UUID if missing
+    SessionLocal = sessionmaker(bind=engine, autoflush=False, autocommit=False)
+    db = SessionLocal()
+    try:
+        row = db.get(GroupORM, DEFAULT_GROUP_ID)
+        if not row:
+            db.add(GroupORM(id=DEFAULT_GROUP_ID, name=DEFAULT_GROUP_NAME))
+            db.commit()
+    finally:
+        db.close()

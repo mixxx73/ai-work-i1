@@ -1,8 +1,12 @@
 from uuid import uuid4
 
 
-def _signup_and_token(client, email="carol@example.com", name="Carol", password="s3cret"):
-    r = client.post("/auth/signup", json={"email": email, "name": name, "password": password})
+def _signup_and_token(
+    client, email="carol@example.com", name="Carol", password="s3cret"
+):
+    r = client.post(
+        "/auth/signup", json={"email": email, "name": name, "password": password}
+    )
     assert r.status_code == 200
     return r.json()["access_token"]
 
@@ -66,13 +70,23 @@ def test_group_balances(client):
     # u1 pays 40, u2 pays 10 (equal split among 2)
     er1 = client.post(
         "/expenses/",
-        json={"group_id": g["id"], "payer_id": u1["id"], "amount": 40, "description": "A"},
+        json={
+            "group_id": g["id"],
+            "payer_id": u1["id"],
+            "amount": 40,
+            "description": "A",
+        },
         headers=headers,
     )
     assert er1.status_code == 200
     er2 = client.post(
         "/expenses/",
-        json={"group_id": g["id"], "payer_id": u2["id"], "amount": 10, "description": "B"},
+        json={
+            "group_id": g["id"],
+            "payer_id": u2["id"],
+            "amount": 10,
+            "description": "B",
+        },
         headers=headers,
     )
     assert er2.status_code == 200

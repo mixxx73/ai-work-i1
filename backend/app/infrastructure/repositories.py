@@ -1,14 +1,11 @@
-from typing import Dict, Iterable, Optional, List
+from typing import Dict, Iterable, List, Optional
 from uuid import UUID
 
-from ..domain.models import Expense, Group, User
-from ..domain.repositories import (
-    ExpenseRepository,
-    GroupRepository,
-    UserRepository,
-)
 from sqlalchemy.orm import Session
-from .orm import UserORM, GroupORM, ExpenseORM
+
+from ..domain.models import Expense, Group, User
+from ..domain.repositories import ExpenseRepository, GroupRepository, UserRepository
+from .orm import ExpenseORM, GroupORM, UserORM
 
 
 class InMemoryUserRepository(UserRepository):
@@ -100,7 +97,9 @@ class SQLAlchemyUserRepository(UserRepository):
         return _to_user_model(row)
 
     def add_with_password(self, user: User, password_hash: str) -> None:
-        row = UserORM(id=user.id, email=user.email, name=user.name, password_hash=password_hash)
+        row = UserORM(
+            id=user.id, email=user.email, name=user.name, password_hash=password_hash
+        )
         self.db.add(row)
         self.db.commit()
 

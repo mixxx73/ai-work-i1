@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from datetime import datetime
 from typing import Optional
 from uuid import UUID
 
@@ -51,6 +52,7 @@ class ExpenseRead(BaseModel):
     group_id: UUID
     payer_id: UUID
     amount: float
+    created_at: datetime
     description: Optional[str] = None
 
 

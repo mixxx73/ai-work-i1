@@ -1,5 +1,9 @@
-def _signup_and_token(client, email="exp_owner@example.com", name="Owner", password="s3cret"):
-    r = client.post("/auth/signup", json={"email": email, "name": name, "password": password})
+def _signup_and_token(
+    client, email="exp_owner@example.com", name="Owner", password="s3cret"
+):
+    r = client.post(
+        "/auth/signup", json={"email": email, "name": name, "password": password}
+    )
     assert r.status_code == 200
     return r.json()["access_token"]
 
@@ -63,7 +67,12 @@ def test_expense_rejects_non_member_payer(client):
     # u2 is not a member; creating expense with u2 payer should 400
     r = client.post(
         "/expenses/",
-        json={"group_id": g["id"], "payer_id": u2["id"], "amount": 5, "description": "bad"},
+        json={
+            "group_id": g["id"],
+            "payer_id": u2["id"],
+            "amount": 5,
+            "description": "bad",
+        },
         headers=headers,
     )
     assert r.status_code == 400

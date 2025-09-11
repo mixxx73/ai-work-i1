@@ -1,7 +1,8 @@
-from sqlalchemy import create_engine
-from sqlalchemy.orm import sessionmaker
 import os
 from typing import Generator
+
+from sqlalchemy import create_engine
+from sqlalchemy.orm import sessionmaker
 
 # Prefer DATABASE_URL from environment; fall back to local Postgres default
 # Example: postgresql+psycopg2://user:password@host:5432/dbname

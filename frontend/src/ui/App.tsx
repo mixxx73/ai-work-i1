@@ -1,7 +1,8 @@
 import React from 'react';
-import { useAuth } from './auth/useAuth';
+
 import { Login } from './auth/Login';
 import { Signup } from './auth/Signup';
+import { useAuth } from './auth/useAuth';
 import { Home } from './home/Home';
 
 export const App: React.FC = () => {

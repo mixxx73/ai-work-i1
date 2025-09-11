@@ -1,5 +1,5 @@
-import React from 'react';
 import { ExpenseClient } from '@client/index';
+import React from 'react';
 
 const CLIENT_BASE = '/api';
 const TOKEN_KEY = 'expense_token';
@@ -20,7 +20,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const setToken = (t: string | null) => {
     setTokenState(t);
-    if (t) localStorage.setItem(TOKEN_KEY, t); else localStorage.removeItem(TOKEN_KEY);
+    if (t) localStorage.setItem(TOKEN_KEY, t);
+    else localStorage.removeItem(TOKEN_KEY);
     clientRef.current.setToken(t);
   };
 
@@ -48,4 +49,3 @@ export const useAuth = () => {
   if (!ctx) throw new Error('useAuth must be used within AuthProvider');
   return ctx;
 };
-

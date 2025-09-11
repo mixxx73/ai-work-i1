@@ -7,7 +7,7 @@ COPY client /app/client
 COPY frontend /app/frontend
 
 # Install and build the React frontend (imports client source via alias)
-RUN npm --prefix /app/frontend ci || npm --prefix /app/frontend install
+RUN npm --prefix /app/frontend install --legacy-peer-deps
 RUN npm --prefix /app/frontend run build
 
 # Serve built app with Nginx and proxy /api to the backend
